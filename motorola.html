@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Fechamento Semanal Motorola</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#0f172a;
+    color:#fff;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.card{
+    background:#1e293b;
+    padding:15px;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+.resumo{
+    font-size:18px;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+button{
+    background:#0ea5e9;
+    border:none;
+    padding:8px 15px;
+    color:#fff;
+    cursor:pointer;
+    border-radius:5px;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#0284c7;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+
+th,td{
+    padding:6px;
+    border:1px solid #334155;
+    text-align:center;
+    font-size:13px;
+}
+
+th{
+    background:#0ea5e9;
+}
+
+.hidden{
+    display:none;
+}
+
+.total-dia{
+    background:#065f46;
+    font-weight:bold;
+}
+
+canvas{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:30px;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>📊 Fechamento Semanal Motorola</h1>
+
+<div class="resumo" id="resumo"></div>
+
+<canvas id="grafico"></canvas>
+
+<div id="dias"></div>
+
+</div>
+
+<script>
+
+const valor = 150;
+
+const dados = {
+
+"Segunda": 24,
+"Terça": 14,
+"Quarta": 13,
+"Quinta": 28,
+"Sexta": 25,
+"Sábado": 7
+
+};
+
+// ===== IMEIS POR DIA =====
+
+const imeis = {
+
+"Segunda":[
+"357722593471798","358459767629534","357931302937136","357931307102991",
+"350986051272819","350691172486195","359556484331150","356977537078650",
+"354408831972770","355612581845990","350986052266513","354408831879595",
+"357931305158631","353037553297115","353685811068551","357931301716119",
+"358217974093674","352326297271556","356977530741338","354408831736670",
+"358351604789730","352790348437997","358351605492755","353037554534177"
+],
+
+"Terça":[
+"358351601846897","353060980920935","358351603342713","351808471090937",
+"355106380938478","359167814019752","358351604788831","352126771028575",
+"353349193362310","356977532274379","353037553997052","352326295382199",
+"353037557463176","359556481578951"
+],
+
+"Quarta":[
+"357138164252410","350986050813555","359167815685296","357722594326678",
+"358351604069398","358217974222695","357931302603233","353329617715277",
+"359038647974572","355612589863995","353494813865571","357722591219892",
+"353210502635095"
+],
+
+"Quinta":[
+"354408831152555","358459761998273","350596816103116","353329617623794",
+"358351604359674","358351601653897","354614560902058","353329611531019",
+"358217974600395","358351605536775","358351603409215","353329619378215",
+"353329611909850","359038644228618","357722591380918","358351609301234",
+"353329614047310","359572901009170","356977535878655","353037556321318",
+"353037555488993","353037559753772","350986051464432","353446294782634",
+"350119801261292","359038641540072","359038641435174","352326298190094"
+],
+
+"Sexta":[
+"350749533875819","359167814435578","357931302970830","351328051218956",
+"353349192119372","357931304310753","355497362501735","355106380806477",
+"359167813114794","353386389166618","356977532000154","353386382586275",
+"351399610827835","350749532230230","350749531026191","359556483569735",
+"357931307725478","353060980858457","359167814264473","357931301936352",
+"357722592935678","355106380893673","350749534871890","358459761948674",
+"357931305705993"
+],
+
+"Sábado":[
+"356977537722976","358351606538119","358459761970017","359167812569055",
+"357931308058978","359038642991274","350861451962675"
+]
+
+};
+
+// ===== RESUMO =====
+
+let totalGeral = 0;
+let maior = 0;
+let melhorDia = "";
+
+for(let dia in dados){
+    let lucro = dados[dia] * valor;
+    totalGeral += lucro;
+
+    if(dados[dia] > maior){
+        maior = dados[dia];
+        melhorDia = dia;
+    }
+}
+
+document.getElementById("resumo").innerHTML =
+`🔥 Melhor dia: <strong>${melhorDia}</strong> (${maior} aparelhos)
+<br>💰 Faturamento total: <strong>R$ ${totalGeral}</strong>`;
+
+// ===== GRÁFICO =====
+
+new Chart(document.getElementById('grafico'), {
+type: 'pie',
+data: {
+labels: Object.keys(dados),
+datasets: [{
+data: Object.values(dados).map(q=>q*valor)
+}]
+}
+});
+
+// ===== GERAR DIAS =====
+
+const container = document.getElementById("dias");
+
+for(let dia in imeis){
+
+let lucro = imeis[dia].length * valor;
+
+let bloco = `
+<div class="card">
+<h2>${dia} - ${imeis[dia].length} aparelhos - R$ ${lucro}</h2>
+<button onclick="toggle('${dia}')">Clique aqui para ver os IMEIs</button>
+
+<div id="${dia}" class="hidden">
+<table>
+<tr><th>#</th><th>IMEI</th><th>Valor</th></tr>
+${imeis[dia].map((i,index)=>`
+<tr>
+<td>${index+1}</td>
+<td>${i}</td>
+<td>R$ ${valor}</td>
+</tr>
+`).join('')}
+</table>
+</div>
+</div>
+`;
+
+container.innerHTML += bloco;
+}
+
+function toggle(id){
+let el = document.getElementById(id);
+el.classList.toggle("hidden");
+}
+
+</script>
+
+</body>
+</html>
